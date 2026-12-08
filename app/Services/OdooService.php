@@ -2040,6 +2040,7 @@ class OdooService
             'order_line',
             'rental_status',
             'state',
+            'lot_serial_names',
         ];
 
         $soData = $this->execute('sale.order', 'read', [$soIdsToFetch, $soFields]);
@@ -2049,6 +2050,92 @@ class OdooService
             $soMap[$so['id']] = $so;
             if (!empty($so['partner_id'][0])) {
                 $partnerIdsToFetch[] = $so['partner_id'][0];
+            }
+        }
+
+        // Guard: Exclude accidentally returned SOs (0 posted & 0 draft invoices)
+        // that have been superseded by a newer confirmed replacement SO for the
+        // exact same customer + same Nopol + overlapping rental period.
+        $supersededReturnedSoIds = [];
+        $returnedZeroInvCandidates = [];
+        foreach ($soMap as $candSoId => $candSo) {
+            if (strtolower(trim($candSo['rental_status'] ?? '')) !== 'returned') {
+                continue;
+            }
+            if (isset($latestPostedEndBySo[$candSoId])) {
+                continue;
+            }
+
+            $hasActiveOrDraftInvoice = false;
+            foreach (($soInvoiceMap[$candSoId] ?? []) as $candInvId) {
+                $candMove = $movesMap[$candInvId] ?? null;
+                if (!$candMove || ($candMove['move_type'] ?? '') !== 'out_invoice') {
+                    continue;
+                }
+                $mState = $candMove['state'] ?? '';
+                $mPayState = $candMove['payment_state'] ?? '';
+                if ($mState === 'draft' || ($mState === 'posted' && $mPayState !== 'reversed')) {
+                    $hasActiveOrDraftInvoice = true;
+                    break;
+                }
+            }
+            if ($hasActiveOrDraftInvoice) {
+                continue;
+            }
+
+            $candPartnerId = $candSo['partner_id'][0] ?? null;
+            $candLot = trim((string) ($candSo['lot_serial_names'] ?? ''));
+            $candStart = $candSo['actual_start_rental'] ?? null;
+            $candEnd = $candSo['actual_end_rental'] ?? null;
+
+            if ($candPartnerId && $candLot !== '' && !empty($candStart) && !empty($candEnd)) {
+                $returnedZeroInvCandidates[$candSoId] = [
+                    'partner_id' => $candPartnerId,
+                    'lot' => $candLot,
+                    'start' => $candStart,
+                    'end' => $candEnd,
+                ];
+            }
+        }
+
+        if (!empty($returnedZeroInvCandidates)) {
+            try {
+                $candPartnerIds = array_values(array_unique(array_column($returnedZeroInvCandidates, 'partner_id')));
+                $candLots = array_values(array_unique(array_column($returnedZeroInvCandidates, 'lot')));
+
+                $replacementSos = $this->execute('sale.order', 'search_read', [
+                    [
+                        ['partner_id', 'in', $candPartnerIds],
+                        ['lot_serial_names', 'in', $candLots],
+                        ['state', '=', 'sale'],
+                        ['rental_status', '!=', 'cancel'],
+                    ]
+                ], [
+                    'fields' => ['id', 'partner_id', 'lot_serial_names', 'actual_start_rental', 'actual_end_rental']
+                ]);
+
+                foreach ($returnedZeroInvCandidates as $candSoId => $cand) {
+                    foreach ($replacementSos as $other) {
+                        if (($other['id'] ?? 0) <= $candSoId) {
+                            continue;
+                        }
+                        if (($other['partner_id'][0] ?? null) !== $cand['partner_id']) {
+                            continue;
+                        }
+                        if (trim((string) ($other['lot_serial_names'] ?? '')) !== $cand['lot']) {
+                            continue;
+                        }
+                        if (empty($other['actual_start_rental']) || empty($other['actual_end_rental'])) {
+                            continue;
+                        }
+                        if ($other['actual_start_rental'] <= $cand['end'] && $other['actual_end_rental'] >= $cand['start']) {
+                            $supersededReturnedSoIds[$candSoId] = true;
+                            break;
+                        }
+                    }
+                }
+            } catch (\Exception $e) {
+                $supersededReturnedSoIds = [];
             }
         }
 
@@ -2187,6 +2274,9 @@ class OdooService
         $results = [];
         foreach ($earliestPeriods as $period) {
             $soId = $period['rental_order_id'][0] ?? null;
+            if ($soId && isset($supersededReturnedSoIds[$soId])) {
+                continue;
+            }
             $so = $soMap[$soId] ?? [];
 
             $partnerId = $so['partner_id'][0] ?? null;

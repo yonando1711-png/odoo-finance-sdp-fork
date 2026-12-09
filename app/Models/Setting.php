@@ -84,4 +84,30 @@ class Setting extends Model
     {
         static::set($key, $value);
     }
+
+    /**
+     * Resolve the effective BC Manager and SPV names for an invoice print view.
+     * Supports both `manager_name`/`spv_name` and `bc_manager`/`bc_spv` columns.
+     */
+    public static function resolveBcSigners(?object $invoice): array
+    {
+        $override = static::get('override_bc_names', '0') === '1';
+        $defaultManager = trim((string) static::get('default_bc_manager', ''));
+        $defaultSpv = trim((string) static::get('default_bc_spv', ''));
+
+        $odooManager = trim((string) (!empty($invoice?->manager_name) ? $invoice->manager_name : ($invoice?->bc_manager ?? '')));
+        $odooSpv = trim((string) (!empty($invoice?->spv_name) ? $invoice->spv_name : ($invoice?->bc_spv ?? '')));
+
+        if ($override) {
+            return [
+                'manager' => $defaultManager !== '' ? $defaultManager : $odooManager,
+                'spv' => $defaultSpv !== '' ? $defaultSpv : $odooSpv,
+            ];
+        }
+
+        return [
+            'manager' => $odooManager !== '' ? $odooManager : $defaultManager,
+            'spv' => $odooSpv !== '' ? $odooSpv : $defaultSpv,
+        ];
+    }
 }

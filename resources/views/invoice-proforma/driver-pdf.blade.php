@@ -450,13 +450,10 @@
                             return trim($desc);
                         };
                         
-                        // Fallback to app settings if Odoo fields are empty
-                        $managerName = !empty($invoice->manager_name)
-                            ? $invoice->manager_name
-                            : ($defaultManager ?? \App\Models\Setting::get('default_bc_manager', ''));
-                        $spvName = !empty($invoice->spv_name)
-                            ? $invoice->spv_name
-                            : ($defaultSpv ?? \App\Models\Setting::get('default_bc_spv', ''));
+                        // Resolve BC Manager / SPV (override or fallback via Invoice Defaults)
+                        $bcSigners = \App\Models\Setting::resolveBcSigners($invoice);
+                        $managerName = $bcSigners['manager'];
+                        $spvName = $bcSigners['spv'];
 
                         $displayLines = collect();
                         if (isset($printMode) && $printMode === 'summary') {

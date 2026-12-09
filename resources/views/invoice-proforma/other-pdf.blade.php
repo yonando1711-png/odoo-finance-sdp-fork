@@ -340,13 +340,10 @@
             $otherSubtotal = $otherSubtotal - $discountTotal - $roundingLines->sum(fn($l) => $l->quantity * $l->price_unit ?: $l->price_unit);
         }
 
-        // Fallback to app settings if Odoo fields are empty
-        $managerName = !empty($invoice->manager_name)
-            ? $invoice->manager_name
-            : \App\Models\Setting::get('default_bc_manager', '');
-        $spvName = !empty($invoice->spv_name)
-            ? $invoice->spv_name
-            : \App\Models\Setting::get('default_bc_spv', '');
+        // Resolve BC Manager / SPV (override or fallback via Invoice Defaults)
+        $bcSigners = \App\Models\Setting::resolveBcSigners($invoice);
+        $managerName = $bcSigners['manager'];
+        $spvName = $bcSigners['spv'];
     @endphp
     <div class="invoice-page" style="{{ $loop->last ? 'page-break-after: auto;' : 'page-break-after: always;' }}">
         <script type="text/php">

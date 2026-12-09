@@ -476,8 +476,6 @@ class InvoiceProformaController extends Controller
             'showUsername' => $showUsername,
             'printMode' => $viewPrintMode,
             'enableWatermark' => Setting::get('enable_pdf_watermark', '1'),
-            'defaultManager' => Setting::get('default_bc_manager', ''),
-            'defaultSpv' => Setting::get('default_bc_spv', ''),
         ])->setPaper('a4', 'portrait');
 
         $safeName = str_replace(['/', '\\'], '', $invoice->proforma_number ?? $invoice->name);
@@ -618,8 +616,6 @@ class InvoiceProformaController extends Controller
             'showUsername' => $showUsername,
             'printMode' => $viewPrintMode,
             'enableWatermark' => Setting::get('enable_pdf_watermark', '1'),
-            'defaultManager' => Setting::get('default_bc_manager', ''),
-            'defaultSpv' => Setting::get('default_bc_spv', ''),
             'isHtml' => true,
         ]);
     }

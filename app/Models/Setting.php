@@ -91,23 +91,26 @@ class Setting extends Model
      */
     public static function resolveBcSigners(?object $invoice): array
     {
-        $override = static::get('override_bc_names', '0') === '1';
+        $overrideEnabled = static::get('override_bc_names', '0') === '1';
         $defaultManager = trim((string) static::get('default_bc_manager', ''));
         $defaultSpv = trim((string) static::get('default_bc_spv', ''));
+        $overrideManager = trim((string) static::get('override_bc_manager_name', ''));
+        $overrideSpv = trim((string) static::get('override_bc_spv_name', ''));
 
         $odooManager = trim((string) (!empty($invoice?->manager_name) ? $invoice->manager_name : ($invoice?->bc_manager ?? '')));
         $odooSpv = trim((string) (!empty($invoice?->spv_name) ? $invoice->spv_name : ($invoice?->bc_spv ?? '')));
 
-        if ($override) {
-            return [
-                'manager' => $defaultManager !== '' ? $defaultManager : $odooManager,
-                'spv' => $defaultSpv !== '' ? $defaultSpv : $odooSpv,
-            ];
-        }
+        $manager = ($overrideEnabled && $overrideManager !== '')
+            ? $overrideManager
+            : ($odooManager !== '' ? $odooManager : $defaultManager);
+
+        $spv = ($overrideEnabled && $overrideSpv !== '')
+            ? $overrideSpv
+            : ($odooSpv !== '' ? $odooSpv : $defaultSpv);
 
         return [
-            'manager' => $odooManager !== '' ? $odooManager : $defaultManager,
-            'spv' => $odooSpv !== '' ? $odooSpv : $defaultSpv,
+            'manager' => $manager,
+            'spv' => $spv,
         ];
     }
 }

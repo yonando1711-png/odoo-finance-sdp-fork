@@ -315,8 +315,6 @@ class InvoiceDriverController extends Controller
             'printMode' => $printMode,
             'showUsername' => $showUsername,
             'enableWatermark' => Setting::get('enable_pdf_watermark', '1'),
-            'defaultManager' => Setting::get('default_bc_manager', ''),
-            'defaultSpv' => Setting::get('default_bc_spv', ''),
         ])->setPaper('a4', 'portrait');
 
         $filename = 'invoice_driver_' . str_replace('/', '_', $invoice->name);
@@ -385,8 +383,6 @@ class InvoiceDriverController extends Controller
             'printMode' => $printMode,
             'showUsername' => $showUsername,
             'enableWatermark' => Setting::get('enable_pdf_watermark', '1'),
-            'defaultManager' => Setting::get('default_bc_manager', ''),
-            'defaultSpv' => Setting::get('default_bc_spv', ''),
         ])->setPaper('a4', 'portrait');
 
         $filename = count($invoices) === 1 
@@ -437,8 +433,6 @@ class InvoiceDriverController extends Controller
             'printMode' => $printMode,
             'showUsername' => $showUsername,
             'enableWatermark' => Setting::get('enable_pdf_watermark', '1'),
-            'defaultManager' => Setting::get('default_bc_manager', ''),
-            'defaultSpv' => Setting::get('default_bc_spv', ''),
             'isHtml' => true,
         ]);
     }
@@ -489,8 +483,6 @@ class InvoiceDriverController extends Controller
             'printMode' => $printMode,
             'showUsername' => $showUsername,
             'enableWatermark' => Setting::get('enable_pdf_watermark', '1'),
-            'defaultManager' => Setting::get('default_bc_manager', ''),
-            'defaultSpv' => Setting::get('default_bc_spv', ''),
             'isHtml' => true,
         ]);
     }

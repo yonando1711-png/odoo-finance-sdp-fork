@@ -215,8 +215,6 @@ class InvoicePrintController extends Controller
         if ($docType === 'invoice_rental') {
             $base['printMode']   = $printMode;
             $base['showUsername'] = $showUsername;
-            $base['defaultManager'] = Setting::get('default_bc_manager', '');
-            $base['defaultSpv']     = Setting::get('default_bc_spv', '');
         }
 
         return $base;

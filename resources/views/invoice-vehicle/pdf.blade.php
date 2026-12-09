@@ -267,13 +267,10 @@
             $noteLines = $invoice->lines->filter(fn($l) => $l->quantity == 0 && $l->price_unit == 0 && !empty($l->description));
             // Always show NOPOL column for vehicle invoices (shows No Polisi)
             $showUnitColumn = true;
-            // Fallback to app settings if Odoo fields are empty
-            $managerName = !empty($invoice->manager_name)
-                ? $invoice->manager_name
-                : \App\Models\Setting::get('default_bc_manager', '');
-            $spvName = !empty($invoice->spv_name)
-                ? $invoice->spv_name
-                : \App\Models\Setting::get('default_bc_spv', '');
+            // Resolve BC Manager / SPV (override or fallback via Invoice Defaults)
+            $bcSigners = \App\Models\Setting::resolveBcSigners($invoice);
+            $managerName = $bcSigners['manager'];
+            $spvName = $bcSigners['spv'];
         @endphp
         <table class="lines-table">
             <thead>

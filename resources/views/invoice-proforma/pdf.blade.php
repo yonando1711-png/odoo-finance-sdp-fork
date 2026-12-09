@@ -252,13 +252,10 @@
             $GLOBALS['invoice_prints']['{{ $invoice->name }}'] = '{{ str_pad(($invoice->print_count ?? 0) + 1, 2, "0", STR_PAD_LEFT) }}';
         </script>
         @php
-            // Fallback to app settings if Odoo fields are empty
-            $managerName = !empty($invoice->manager_name)
-                ? $invoice->manager_name
-                : ($defaultManager ?? '');
-            $spvName = !empty($invoice->spv_name)
-                ? $invoice->spv_name
-                : ($defaultSpv ?? '');
+            // Resolve BC Manager / SPV (override or fallback via Invoice Defaults)
+            $bcSigners = \App\Models\Setting::resolveBcSigners($invoice);
+            $managerName = $bcSigners['manager'];
+            $spvName = $bcSigners['spv'];
 
             // Categorize lines
             $allLines = $invoice->lines;

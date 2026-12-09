@@ -72,7 +72,7 @@
 
             <div class="space-y-4">
                 <h3 class="text-lg font-semibold border-b border-slate-200 dark:border-slate-700 pb-2">Invoice Defaults</h3>
-                <p class="text-xs text-slate-500">These values are used as fallback when Odoo does not provide them (e.g. BC Manager / SPV not set in Odoo).</p>
+                <p class="text-xs text-slate-500">These values are used as fallback when Odoo does not provide them, or to override Odoo on all invoice prints when the override toggle below is enabled.</p>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -89,6 +89,17 @@
                             placeholder="e.g. PURNIASIH"
                             class="w-full px-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:ring-emerald-500 focus:border-emerald-500 transition uppercase">
                     </div>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-slate-100 dark:border-slate-800">
+                    <div>
+                        <p class="font-medium text-emerald-600 dark:text-emerald-500">Override Odoo BC Manager / SPV</p>
+                        <p class="text-xs text-slate-500 mt-1">If enabled, non-empty Default BC Manager / SPV values above will override the names synced from Odoo across all invoice &amp; kuitansi prints.</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="override_bc_names" value="1" {{ ($settings['override_bc_names'] ?? '0') === '1' ? 'checked' : '' }} class="sr-only peer">
+                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-emerald-300 dark:peer-focus:ring-emerald-800 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-emerald-600"></div>
+                    </label>
                 </div>
             </div>
 

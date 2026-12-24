@@ -17,6 +17,12 @@
 
         {{-- Login Card --}}
         <div class="bg-slate-800 rounded-2xl p-8 shadow-xl border border-slate-700">
+            @if(\App\Support\CutoverControl::isMaintenanceMode() || \App\Support\CutoverControl::isRedirectEnabled())
+                <div class="mb-6 bg-amber-900/30 border border-amber-600/70 text-amber-200 p-3.5 rounded-xl text-xs text-center font-semibold">
+                    {{ \App\Support\CutoverControl::isRedirectEnabled() ? 'Auto-Redirect Aktif' : 'Maintenance Mode Aktif' }} &mdash; Mode Login Khusus Administrator
+                </div>
+            @endif
+
             @if($errors->any())
                 <div class="mb-6 bg-red-900/30 border border-red-700 text-red-300 p-4 rounded-lg text-sm">
                     @foreach($errors->all() as $error)
@@ -33,6 +39,9 @@
 
             <form method="POST" action="{{ route('login') }}">
                 @csrf
+                @if(\App\Support\CutoverControl::isMaintenanceMode() || \App\Support\CutoverControl::isRedirectEnabled())
+                    <input type="hidden" name="admin_bypass" value="1">
+                @endif
                 <div class="space-y-5">
                     <div>
                         <label for="email" class="block text-sm font-medium text-slate-300 mb-2">Email</label>

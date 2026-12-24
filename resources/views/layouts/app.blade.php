@@ -171,6 +171,15 @@
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                 <span x-show="sidebarOpen" x-cloak>Settings</span>
             </a>
+            <a href="{{ route('admin.cutover.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors {{ request()->routeIs('admin.cutover*') ? 'bg-emerald-600/30 text-emerald-300' : 'hover:bg-slate-700 text-slate-300' }}">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                <span x-show="sidebarOpen" x-cloak class="flex items-center gap-2">
+                    <span>Migration / Cutover</span>
+                    @if(\App\Support\CutoverControl::hasAnyActive())
+                        <span class="inline-block w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                    @endif
+                </span>
+            </a>
             @endif
         </nav>
 
@@ -223,6 +232,23 @@
 
     {{-- Main Content --}}
     <main :class="sidebarOpen ? 'ml-64' : 'ml-16'" class="flex-1 transition-all duration-300 min-h-screen">
+        @if(auth()->check() && auth()->user()->hasRole('admin') && \App\Support\CutoverControl::hasAnyActive())
+            <div class="bg-amber-600 text-white px-6 py-2 text-xs font-semibold flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-extrabold uppercase tracking-wider">Cutover Mode Aktif (Admin View):</span>
+                    @if(\App\Support\CutoverControl::isMaintenanceMode())
+                        <span class="px-2 py-0.5 rounded bg-black/25">Maintenance Mode ON</span>
+                    @endif
+                    @if(\App\Support\CutoverControl::isSyncFrozen())
+                        <span class="px-2 py-0.5 rounded bg-black/25">Sync Frozen ON</span>
+                    @endif
+                    @if(\App\Support\CutoverControl::isRedirectEnabled())
+                        <span class="px-2 py-0.5 rounded bg-black/25">Auto-Redirect ON &rarr; {{ \App\Support\CutoverControl::redirectUrl() }}</span>
+                    @endif
+                </div>
+                <a href="{{ route('admin.cutover.index') }}" class="underline font-bold hover:text-amber-100">Kelola Cutover &rarr;</a>
+            </div>
+        @endif
         {{-- Header --}}
         <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-6 py-4">
             <h1 class="text-2xl font-bold">@yield('title', 'Dashboard')</h1>

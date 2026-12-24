@@ -27,6 +27,12 @@ class AuthController extends Controller
         $user = User::where('email', $request->email)->first();
         
         if ($user && Hash::check($request->password, $user->password)) {
+            if ((\App\Support\CutoverControl::isMaintenanceMode() || \App\Support\CutoverControl::isRedirectEnabled()) && !$user->hasRole('admin')) {
+                return back()->withErrors([
+                    'email' => \App\Support\CutoverControl::maintenanceMessage(),
+                ])->onlyInput('email');
+            }
+
             $this->completeLogin($user, $request);
             return redirect()->intended(route('profile.preferences'));
         }

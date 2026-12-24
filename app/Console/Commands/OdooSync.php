@@ -31,6 +31,13 @@ class OdooSync extends Command
      */
     public function handle(OdooService $odoo, SyncService $sync)
     {
+        if (\App\Support\CutoverControl::isSyncFrozen()) {
+            $this->warn('Cutover Sync Freeze is ACTIVE. Skipping app:sync-odoo cleanly.');
+            return 0;
+        }
+
+        \App\Support\CutoverControl::markSyncRunning('app:sync-odoo', 25);
+        try {
         $isFull = $this->option('full');
         
         // Quick Sync range: previous month to today + 15 days
@@ -92,6 +99,9 @@ class OdooSync extends Command
         Setting::setValue('odoo_last_sync', now()->format('Y-m-d H:i:s'));
         
         return 0;
+        } finally {
+            \App\Support\CutoverControl::clearSyncRunning();
+        }
     }
 
     protected function syncModule($odoo, $sync, $label, $source, $fetcher, $saver, $from, $to)

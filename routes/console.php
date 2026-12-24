@@ -9,6 +9,7 @@ Artisan::command('inspire', function () {
 
 // Odoo Automatic Synchronization Schedule
 Illuminate\Support\Facades\Schedule::command('app:sync-odoo')->when(function () {
+    if (\App\Support\CutoverControl::isSyncFrozen()) return false;
     return \App\Models\Setting::getValue('odoo_schedule_enabled', 'false') === 'true';
 })->everyMinute()->onOneServer()->runInBackground()->onSuccess(function () {
     \Illuminate\Support\Facades\Log::info('Automated Odoo Sync completed successfully.');
@@ -34,10 +35,13 @@ Illuminate\Support\Facades\Schedule::command('app:sync-odoo')->when(function () 
 });
 
 // Database Maintenance (Vacuum, Analyze, Prune Logs)
-Illuminate\Support\Facades\Schedule::command('db:maintenance')->dailyAt('03:00')->runInBackground();
+Illuminate\Support\Facades\Schedule::command('db:maintenance')->when(function () {
+    return !\App\Support\CutoverControl::isSyncFrozen();
+})->dailyAt('03:00')->runInBackground();
 
 // Auto Sync Uninvoiced Rentals every 30 minutes
 Illuminate\Support\Facades\Schedule::command('app:sync-uninvoiced-rentals')->when(function () {
+    if (\App\Support\CutoverControl::isSyncFrozen()) return false;
     return \App\Models\Setting::getValue('uninvoiced_rentals_auto_sync_enabled', 'false') === 'true';
 })->everyThirtyMinutes();
 

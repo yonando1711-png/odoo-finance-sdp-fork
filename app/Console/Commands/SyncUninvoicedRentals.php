@@ -30,6 +30,13 @@ class SyncUninvoicedRentals extends Command
      */
     public function handle()
     {
+        if (\App\Support\CutoverControl::isSyncFrozen()) {
+            $this->warn('Cutover Sync Freeze is ACTIVE. Skipping app:sync-uninvoiced-rentals cleanly.');
+            return 0;
+        }
+
+        \App\Support\CutoverControl::markSyncRunning('app:sync-uninvoiced-rentals', 15);
+        try {
         $this->info('Starting automated sync for all Uninvoiced categories...');
         $odoo = new OdooService();
         $syncService = new SyncService();
@@ -118,5 +125,8 @@ class SyncUninvoicedRentals extends Command
         }
 
         $this->info('All Uninvoiced categories synced successfully.');
+        } finally {
+            \App\Support\CutoverControl::clearSyncRunning();
+        }
     }
 }

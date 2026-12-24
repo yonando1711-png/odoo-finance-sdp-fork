@@ -268,6 +268,12 @@ Route::middleware('auth')->group(function () {
         Route::post('print-hub/config', [SettingController::class, 'savePrintHubConfig'])->name('settings.print_hub.config');
         Route::post('print-hub/test', [SettingController::class, 'testHubConnection'])->name('settings.print_hub.test');
         Route::post('print-hub/sync-schemas', [SettingController::class, 'syncHubSchemas'])->name('settings.print_hub.sync_schemas');
+
+        // Migration / Cutover Control Panel (3-Toggle Freeze & Redirect)
+        Route::get('cutover', [\App\Http\Controllers\Admin\CutoverController::class, 'index'])->name('cutover.index');
+        Route::post('cutover/toggle', [\App\Http\Controllers\Admin\CutoverController::class, 'toggle'])->name('cutover.toggle');
+        Route::post('cutover/settings', [\App\Http\Controllers\Admin\CutoverController::class, 'updateSettings'])->name('cutover.settings');
+        Route::get('cutover/status', [\App\Http\Controllers\Admin\CutoverController::class, 'status'])->name('cutover.status');
     });
 
     // ──────────────────────────────────────────
